@@ -1,0 +1,29 @@
+{
+  "name": "cypress-playwright-sandbox",
+  "version": "1.0.0",
+  "description": "Sandbox project for practicing Cypress and Playwright with shared Cucumber (BDD) steps",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:ui": "cypress run --env tags='@ui'",
+    "cy:run:ui:headed": "cypress run --spec features/ui/login.feature --headed --browser electron",
+    "cy:run:api": "cypress run --env tags='@api'",
+    "pw:bdd": "bddgen",
+    "pw:test": "npm run pw:bdd && playwright test",
+    "pw:test:ui": "npm run pw:bdd && playwright test --grep @ui",
+    "pw:test:ui:headed": "npm run pw:bdd && playwright test --grep @ui --headed",
+    "pw:test:api": "npm run pw:bdd && playwright test --grep @api",
+    "pw:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^22.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.4",
+    "@playwright/test": "^1.52.0",
+    "cypress": "^14.3.2",
+    "esbuild": "^0.25.4",
+    "playwright-bdd": "^9.2.1",
+    "typescript": "^5.8.3"
+  }
+}
