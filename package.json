@@ -4,7 +4,7 @@
   "description": "Sandbox project for practicing Cypress and Playwright with shared Cucumber (BDD) steps",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "cy:run:ui": "cypress run --env tags='@ui'",

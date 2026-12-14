@@ -32,13 +32,12 @@ export interface BddWorld {
   headingVisible(name: string): StepResult;
 
   sendGet(path: string, params?: Record<string, string>): StepResult<ResponseLike>;
-  expectStatus(response: ResponseLike, statusCode: number): StepResult;
-  expectArgsContains(
-    response: ResponseLike,
-    expected: Record<string, string>,
-  ): StepResult;
-}
 
-export interface BddState {
-  response?: ResponseLike;
+  /**
+   * Assertions read the response recorded by `sendGet` within this scenario.
+   * They must fail loudly when no request was made, never fall back to a
+   * stale response.
+   */
+  expectStatus(statusCode: number): StepResult;
+  expectArgsContains(expected: Record<string, string>): StepResult;
 }

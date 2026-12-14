@@ -1,16 +1,10 @@
 import { Before, Given, Then, When } from "@badeball/cypress-cucumber-preprocessor";
 import { echoSteps, loginSteps } from "../../bdd/steps";
-import type {
-  BddState,
-  BddWorld,
-  ResponseLike,
-  StepOperation,
-} from "../../bdd/world/BddWorld";
+import type { BddWorld, StepOperation } from "../../bdd/world/BddWorld";
 import { createWorld } from "../../bdd/world/cypressWorld";
+import { uiBaseUrl } from "../../bdd/config";
 
 let world: BddWorld;
-let response: ResponseLike;
-const state: BddState = {};
 
 const run = <T>(operations: StepOperation<T>[]): Cypress.Chainable<T | undefined> => {
   const chain = operations.reduce<Cypress.Chainable<unknown>>(
@@ -21,7 +15,8 @@ const run = <T>(operations: StepOperation<T>[]): Cypress.Chainable<T | undefined
 };
 
 Before(() => {
-  world = createWorld(Cypress.config("baseUrl") ?? "", state);
+  // The world is recreated per scenario, so no state can leak between them.
+  world = createWorld(Cypress.config("baseUrl") ?? uiBaseUrl);
 });
 
 Given("I am on the login page", () => run(loginSteps.givenOnLoginPage(world)));
@@ -40,22 +35,18 @@ Then("I should be on the secure area page", () =>
   run(loginSteps.thenSecureArea(world)),
 );
 
-Given("the Postman Echo API is available", () => run(echoSteps.givenApiAvailable()));
-
 When(
   "I send a GET request to {string} with query parameter {string} set to {string}",
   (path: string, key: string, value: string) =>
-    run(echoSteps.whenSendGet(world, path, key, value)).then((result) => {
-      response = result as ResponseLike;
-    }),
+    run(echoSteps.whenSendGet(world, path, key, value)),
 );
 
 Then("the response status should be {int}", (statusCode: number) =>
-  run(echoSteps.thenStatus(world, response, statusCode)),
+  run(echoSteps.thenStatus(world, statusCode)),
 );
 
 Then(
   "the response should echo query parameter {string} with value {string}",
   (key: string, value: string) =>
-    run(echoSteps.thenEchoParam(world, response, key, value)),
+    run(echoSteps.thenEchoParam(world, key, value)),
 );

@@ -24,8 +24,6 @@ export const loginSteps = {
 };
 
 export const echoSteps = {
-  givenApiAvailable: (): StepOperation[] => [],
-
   whenSendGet: (
     world: BddWorld,
     path: string,
@@ -33,16 +31,13 @@ export const echoSteps = {
     value: string,
   ): StepOperation<ResponseLike>[] => [() => world.sendGet(path, { [key]: value })],
 
-  thenStatus: (
-    world: BddWorld,
-    response: ResponseLike,
-    statusCode: number,
-  ): StepOperation[] => [() => world.expectStatus(response, statusCode)],
+  thenStatus: (world: BddWorld, statusCode: number): StepOperation[] => [
+    () => world.expectStatus(statusCode),
+  ],
 
   thenEchoParam: (
     world: BddWorld,
-    response: ResponseLike,
     key: string,
     value: string,
-  ): StepOperation[] => [() => world.expectArgsContains(response, { [key]: value })],
+  ): StepOperation[] => [() => world.expectArgsContains({ [key]: value })],
 };

@@ -1,13 +1,11 @@
 import { expect, type APIResponse, type APIRequestContext, type Page } from "@playwright/test";
 import type { BddWorld, ResponseLike } from "./BddWorld";
+import { echoBaseUrl } from "../config";
+import { formatLog, maskValue } from "../log";
 
 const log = (message: string, details?: Record<string, unknown>) => {
-  const suffix = details === undefined ? "" : ` ${JSON.stringify(details)}`;
-  console.log(`[BDD] ${message}${suffix}`);
+  console.log(formatLog(message, details));
 };
-
-const maskValue = (selector: string, value: string) =>
-  /pass(word)?/i.test(selector) ? "***" : value;
 
 const parseBody = (text: string): unknown => {
   try {
@@ -19,69 +17,82 @@ const parseBody = (text: string): unknown => {
 
 export const createWorld = (
   baseURL: string,
-  echoBaseURL: string,
   page: Page,
   request: APIRequestContext,
-): BddWorld => ({
-  baseURL,
-  echoBaseURL,
+): BddWorld => {
+  // Per-test state: the world fixture is recreated for each test, so a
+  // stale response can never leak between tests.
+  let lastResponse: ResponseLike | undefined;
 
-  log(message, details) {
-    log(message, details);
-  },
+  return {
+    baseURL,
+    echoBaseURL: echoBaseUrl,
 
-  async visit(path) {
-    log("visit", { path });
-    await page.goto(path);
-  },
+    log(message, details) {
+      log(message, details);
+      return Promise.resolve();
+    },
 
-  async fill(selector, value) {
-    log("fill", { selector, value: maskValue(selector, value) });
-    await page.locator(selector).fill(value);
-  },
+    async visit(path) {
+      log("visit", { path });
+      await page.goto(path);
+    },
 
-  async click(selector) {
-    log("click", { selector });
-    await page.locator(selector).click();
-  },
+    async fill(selector, value) {
+      log("fill", { selector, value: maskValue(selector, value) });
+      await page.locator(selector).fill(value);
+    },
 
-  async textContains(selector, expected) {
-    log("assert:textContains", { selector, expected });
-    await expect(page.locator(selector)).toContainText(expected);
-  },
+    async click(selector) {
+      log("click", { selector });
+      await page.locator(selector).click();
+    },
 
-  async urlMatches(pattern) {
-    log("assert:url", { pattern: String(pattern) });
-    await expect(page).toHaveURL(pattern);
-  },
+    async textContains(selector, expected) {
+      log("assert:textContains", { selector, expected });
+      await expect(page.locator(selector)).toContainText(expected);
+    },
 
-  async headingVisible(name) {
-    log("assert:heading", { expected: name });
-    await expect(page.locator("h2")).toContainText(name);
-  },
+    async urlMatches(pattern) {
+      log("assert:url", { pattern: String(pattern) });
+      await expect(page).toHaveURL(pattern);
+    },
 
-  async sendGet(path, params) {
-    const url = `${echoBaseURL}${path}`;
-    log("api:request", { method: "GET", url, params: params ?? {} });
+    async headingVisible(name) {
+      log("assert:heading", { expected: name });
+      await expect(page.locator("h2")).toContainText(name);
+    },
 
-    const response = await request.get(url, { params });
-    const body = parseBody(await response.text());
+    async sendGet(path, params) {
+      const url = `${this.echoBaseURL}${path}`;
+      log("api:request", { method: "GET", url, params: params ?? {} });
 
-    log("api:response", { status: response.status(), body });
-    return response as unknown as ResponseLike;
-  },
+      const response = await request.get(url, { params });
+      const body = parseBody(await response.text());
 
-  expectStatus(response, statusCode) {
-    const actual = (response as APIResponse).status();
-    expect(actual, "response status").toBe(statusCode);
-    log("api:assert:status", { expected: statusCode, actual });
-  },
+      lastResponse = response as unknown as ResponseLike;
+      log("api:response", { status: response.status(), body });
+      return response as unknown as ResponseLike;
+    },
 
-  async expectArgsContains(response, expected) {
-    const body = (await (response as APIResponse).json()) as {
-      args?: Record<string, string>;
-    };
-    log("api:assert:args", { expected, actual: body.args });
-    expect(body.args, "response args").toMatchObject(expected);
-  },
-});
+    expectStatus(statusCode) {
+      const actual = lastResponse;
+      if (!actual) {
+        throw new Error("No API response recorded for this scenario");
+      }
+      const status = (actual as APIResponse).status();
+      log("api:assert:status", { expected: statusCode, actual: status });
+      expect(status, "response status").toBe(statusCode);
+    },
+
+    async expectArgsContains(expected) {
+      const actual = lastResponse;
+      if (!actual) {
+        throw new Error("No API response recorded for this scenario");
+      }
+      const body = (await actual.json()) as { args?: Record<string, string> };
+      log("api:assert:args", { expected, actual: body.args });
+      expect(body.args, "response args").toMatchObject(expected);
+    },
+  };
+};

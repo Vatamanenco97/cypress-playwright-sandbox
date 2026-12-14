@@ -2,6 +2,7 @@ import { defineConfig } from "cypress";
 import createBundler from "@bahmutov/cypress-esbuild-preprocessor";
 import { addCucumberPreprocessorPlugin } from "@badeball/cypress-cucumber-preprocessor";
 import { createEsbuildPlugin } from "@badeball/cypress-cucumber-preprocessor/esbuild";
+import { formatLog } from "./bdd/log";
 
 export default defineConfig({
   e2e: {
@@ -21,8 +22,7 @@ export default defineConfig({
 
       on("task", {
         bddLog({ message, details }: { message: string; details?: unknown }) {
-          const suffix = details === undefined ? "" : ` ${JSON.stringify(details)}`;
-          console.log(`[BDD] ${message}${suffix}`);
+          console.log(formatLog(message, details as Record<string, unknown> | undefined));
           return null;
         },
       });
