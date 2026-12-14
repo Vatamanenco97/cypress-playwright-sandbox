@@ -1,5 +1,5 @@
 import { Given, Then, When } from "./fixtures";
-import { echoSteps, loginSteps } from "../../bdd/steps/StepDefinitions";
+import { echoSteps, loginSteps } from "../../bdd/steps/stepDefinitions";
 import type { StepOperation } from "../../bdd/world/BddWorld";
 
 const run = async <T>(operations: StepOperation<T>[]): Promise<T | undefined> => {

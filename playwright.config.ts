@@ -4,7 +4,7 @@ import { defineBddConfig } from "playwright-bdd";
 const testDir = defineBddConfig({
   // Shared feature files; one source of truth for both Cypress and Playwright.
   features: "features/**/*.feature",
-  steps: ["playwright/steps/**/fixtures.ts", "playwright/steps/**/steps.ts"],
+  steps: ["playwright/steps/**/fixtures.ts", "playwright/steps/**/playwrightSteps.ts"],
 });
 
 export default defineConfig({

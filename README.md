@@ -17,7 +17,7 @@ features/                       # Shared BDD specifications (single source of tr
     login.feature
 
 bdd/                            # Runner-agnostic BDD implementation
-  steps/index.ts                # Shared step logic: login + echo
+  steps/stepDefinitions.ts      # Shared step logic: login + echo
   world/
     BddWorld.ts                 # Common world contract
     cypressWorld.ts             # Cypress implementation of the world
@@ -28,22 +28,22 @@ cypress/                        # Cypress-specific wiring only
     e2e.ts
     commands.ts
   steps/
-    common.steps.ts             # Gherkin bindings -> bdd/steps
+    cypressSteps.ts             # Gherkin bindings -> bdd/steps
 
 playwright/                     # Playwright-specific wiring only
   steps/
     fixtures.ts                 # `world` fixture bound to Playwright page/request
-    steps.ts                    # Gherkin bindings -> bdd/steps
+    playwrightSteps.ts          # Gherkin bindings -> bdd/steps
 ```
 
 Both runners point to `features/**/*.feature`. UI and API features are separated into `features/ui/` and `features/api/`.
 
 ## How reuse works
 
-`bdd/steps/index.ts` contains one runner-agnostic step plan per Gherkin step, expressed as an ordered list of operations. Each runner only maps Gherkin phrases to those plans and executes them in its own way:
+`bdd/steps/stepDefinitions.ts` contains one runner-agnostic step plan per Gherkin step, expressed as an ordered list of operations. Each runner only maps Gherkin phrases to those plans and executes them in its own way:
 
-- Cypress adapter: `cypress/steps/common.steps.ts`, executing operations through `cy.then()` chains with a Cypress-backed `BddWorld`.
-- Playwright adapter: `playwright/steps/steps.ts`, awaiting each operation sequentially with a `world` fixture created from Playwright `page` and `request`.
+- Cypress adapter: `cypress/steps/cypressSteps.ts`, executing operations through `cy.then()` chains with a Cypress-backed `BddWorld`.
+- Playwright adapter: `playwright/steps/playwrightSteps.ts`, awaiting each operation sequentially with a `world` fixture created from Playwright `page` and `request`.
 
 ## Test targets
 

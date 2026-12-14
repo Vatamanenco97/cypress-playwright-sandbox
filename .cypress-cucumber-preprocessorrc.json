@@ -1,7 +1,7 @@
 {
   "e2e": {
     "stepDefinitions": [
-      "cypress/steps/common.steps.ts"
+      "cypress/steps/cypressSteps.ts"
     ]
   }
 }

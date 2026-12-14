@@ -1,5 +1,5 @@
 import { Before, Given, Then, When } from "@badeball/cypress-cucumber-preprocessor";
-import { echoSteps, loginSteps } from "../../bdd/steps/StepDefinitions";
+import { echoSteps, loginSteps } from "../../bdd/steps/stepDefinitions";
 import type { BddWorld, StepOperation } from "../../bdd/world/BddWorld";
 import { createWorld } from "../../bdd/world/cypressWorld";
 import { uiBaseUrl } from "../../bdd/config";
