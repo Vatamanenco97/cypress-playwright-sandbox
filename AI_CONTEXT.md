@@ -48,12 +48,14 @@ util/exp                        # утилитарный экспорт (не т
 ## История коммитов (последние)
 
 ```text
+3449823 docs: add AGENTS.md and AI_CHANGELOG.md for agent context workflow
+6c6712e docs: add AI_CONTEXT.md working memory file
 a7323c5 refactor: align file names with TypeScript naming conventions  (включая case-rename bdd/steps)
 17aa413 refactor(bdd): rename steps entry module to StepDefinitions
 f6b3a0c chore: add previous agent session export                        <- origin/master здесь
 ```
 
-**НЕ ЗАПУШЕНО**: `17aa413` и `a7323c5` живут только локально. Пуш делать по просьбе пользователя.
+**НЕ ЗАПУШЕНО**: `17aa413`, `a7323c5`, `6c6712e`, `3449823` живут только локально. Пуш делать по просьбе пользователя.
 
 ## Команды и проверки
 
@@ -87,5 +89,6 @@ npm-скрипты: `cy:run`, `cy:run:ui`, `cy:run:api`, `pw:test`, `pw:test:ui`
 
 ## Нерешённое / следующие шаги
 
-- Отправить `17aa413`, `a7323c5` на origin по запросу пользователя.
+- Отправить `17aa413`, `a7323c5`, `6c6712e`, `3449823` на origin по запросу пользователя.
+- Механизм долговременной памяти проверен пользователем через контрольный файл `MEMORY_TEST.md` (одноразовый, удалить после проверки).
 - Пользователь изучает архитектуру: возможен следующий шаг — подробный trace одного сценария или шпаргалка-гайд (обсуждалось, выбор не сделан).
